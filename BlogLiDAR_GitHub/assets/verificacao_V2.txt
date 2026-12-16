@@ -1,0 +1,31 @@
+Montagem (TILT=0, PAN=0): OK
+  13_berco_eletronica: z [44.0, 80.0]  x [-37.0, 46.0]
+  12_torre_giratoria: z [15.0, 94.0]  x [-54.0, 54.0]
+  11_tampa_base: z [0.0, 14.0]  x [-80.0, 80.0]
+  TILT  -80°: ponto mais baixo do berço z =  46.1
+  TILT  -70°: ponto mais baixo do berço z =  42.9
+  TILT  -60°: ponto mais baixo do berço z =  40.4
+  TILT  -50°: ponto mais baixo do berço z =  38.8
+  TILT  -40°: ponto mais baixo do berço z =  38.0
+  TILT  -30°: ponto mais baixo do berço z =  38.2
+  TILT  -20°: ponto mais baixo do berço z =  39.3
+  TILT  -10°: ponto mais baixo do berço z =  41.2
+  TILT   +0°: ponto mais baixo do berço z =  44.0
+  TILT  +10°: ponto mais baixo do berço z =  41.2
+  TILT  +20°: ponto mais baixo do berço z =  39.3
+  TILT  +30°: ponto mais baixo do berço z =  38.2
+  TILT  +40°: ponto mais baixo do berço z =  38.0
+  TILT  +50°: ponto mais baixo do berço z =  38.8
+  TILT  +60°: ponto mais baixo do berço z =  40.4
+  TILT  +70°: ponto mais baixo do berço z =  42.9
+  TILT  +80°: ponto mais baixo do berço z =  46.1
+  TILT  -37°: ponto mais baixo do berço z =  38.0
+  TILT  +37°: ponto mais baixo do berço z =  38.0
+  TILT  -53°: ponto mais baixo do berço z =  39.2
+  TILT  +53°: ponto mais baixo do berço z =  39.2
+Varredura TILT ±80°: OK
+Varredura PAN ±170°: OK
+
+real	1m11.059s
+user	1m23.109s
+sys	0m2.841s

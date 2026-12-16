@@ -1,0 +1,76 @@
+SCANNER PAN-TILT V2 — peças, montagem, ligações e firmware
+==========================================================
+Medidas em mm. Base com o shield L293D, torre com coluna única (sem a parede oposta),
+berço que leva ESP32-S3-DevKitC-1 + BNO085 + VL53L7CX. Bateria 12 V externa.
+Os acopladores roscados 05 e 06 da etapa anterior entram sem nenhuma mudança.
+
+ARQUIVOS
+--------
+Scanner_PanTilt_V2_pranchas.pdf   8 pranchas A4: visão geral, vista explodida + lista de peças,
+                                  corte das transmissões, detalhes, esquema elétrico, tabela
+                                  de ligações, arquitetura do firmware e fluxograma.
+CAD/00_montagem_V2_completa.step  Montagem com todas as peças, com nome e cor (abre no SolidWorks:
+                                  Arquivo > Abrir). Motores e placas são modelos ilustrativos.
+CAD/10..16 *.stl / *.step         Peças impressas, já na orientação de impressão.
+acopladores_05_06/                Acopladores roscados PAN (05) e TILT (06), iguais aos de antes.
+scripts/                          Código CadQuery paramétrico (medidas no topo de gerar_scanner_v2.py),
+                                  checagem de interferências e geração das pranchas.
+verificacao_V2.txt                Resultado da checagem: sem interferência em repouso, no TILT ±80°
+                                  e no PAN ±170°.
+
+PEÇAS IMPRESSAS
+---------------
+10 Caixa da base ........ 1   aloja shield, regulador 5 V, chave e o motor PAN
+11 Tampa da base ........ 1   mancal 625ZZ (mesmas cotas da V1) + fixação da abraçadeira
+12 Torre giratória ...... 1   disco Ø108 + coluna do motor TILT + poste do chicote
+13 Berço da eletrônica .. 1   ESP32-S3 em 4 pilares, ToF na face frontal, cubo do acoplador 06
+14 Tampa do berço ....... 1   segura o BNO085 por baixo; seta = direção de medição do ToF
+15 Abraçadeira RS-380 ... 2   mesma peça para os dois motores (corpo Ø27,7, aperto M3)
+16 Espaçador (opcional) . 0-2 só se o eixo do motor tiver ~16 mm em vez de ~12 mm
+
+Sugestão: PETG ou PLA, camada 0,2 mm, 4 perímetros, 30-40% de preenchimento.
+Nenhuma peça precisa de suporte. Repasse com broca de 5 mm os furos Ø5,2 horizontais
+(cubo do berço) se o acoplador entrar apertado.
+
+MONTAGEM (ordem sugerida)
+-------------------------
+1. Caixa: shield nos 4 pilares (M3×6 autoatarraxante), regulador na moldura (fita dupla face),
+   chave KCD11 no recorte, cabo da bateria pelo furo Ø7 + abraçadeira na ponte (alívio de tração).
+2. Tampa: rolamento 625ZZ sob pressão no alojamento; sensor Hall A3144 deitado no rebaixo,
+   face marcada para cima, terminais pelo rasgo.
+3. Motor PAN: cole o eixo no acoplador 05; encaixe o motor na abraçadeira até a face encostar
+   na tampa (ou no espaçador 16) e aperte o M3 das orelhas; prenda a abraçadeira na tampa
+   com 3× M3×10 (porcas presas na abraçadeira).
+4. Torre: cole o ímã Ø6×3 no alojamento sob o disco, alinhado com o Hall em PAN = 0.
+   Arruela 5×8×2 sobre o rolamento, torre no acoplador, prisioneiro M3 no rebaixo do acoplador
+   (chave Allen em L pelo rasgo do disco), arruela + porca M5 por cima.
+5. Berço: VL53L7CX no rebaixo frontal (fios pelo rasgo), ESP32 nos pilares com USB-C para a
+   abertura +X. Acoplador 06 no cubo, prisioneiro M3 por cima, porca M5 baixa encostada no cubo.
+6. Motor TILT: cole o eixo no acoplador 06, monte a abraçadeira na face externa da coluna
+   (3× M3×12) e aperte o motor.
+7. BNO085 sob a tampa do berço (fita dupla face espumada); feche com 2× M2,5×8.
+8. Chicote flat 10 vias: shield → furo da tampa → laço de ~12 cm sob o disco → furo do disco
+   → poste (2 abraçadeiras) → abertura +X do berço. Os 2 fios do motor TILT descem pela coluna.
+9. Tampa na caixa com 4× M3×16.
+
+ANTES DE LIGAR (ver pranchas 5 e 6)
+-----------------------------------
+- Pilhas 23A/A23 (12 V, ~55 mAh) servem para controle remoto: não aguentam a corrente dos
+  motores. Use pack 3S de 18650 com BMS ou fonte de 12 V com pelo menos 2 A.
+- RS-380SH: confira o sufixo. A versão de 7,2 V (ex.: 4045) puxa ~21 A travada e queima o L293D,
+  que só dá 0,6 A por canal; a de 24 V (ex.: 12300) puxa ~0,7 A travada em 12 V.
+- Tire o jumper PWR do shield. Ajuste o LM2596 para 5,0 V antes de ligar as placas.
+- Troque o 74HC595 do shield (soquete IC3) por 74HCT595, ou use conversor de nível: o ESP32
+  trabalha com 3,3 V.
+- Os sensores vão no 3V3 do ESP32 (nunca 5 V: a placa da Pololu leva o I²C ao nível do VIN).
+- Limites no firmware: TILT ±80°, PAN ±170° (não há anel coletor).
+
+FIRMWARE (pranchas 7 e 8 + quadro "Scanner Pan-Tilt V2 · firmware")
+-------------------------------------------------------------------
+- O RS-380 não tem encoder: o BNO085 no berço mede os ângulos e fecha a malha.
+  Use o Game Rotation Vector (sem magnetômetro); pitch = TILT, yaw = PAN (re-zerado no Hall).
+- A biblioteca AFMotor do shield é só para AVR. No ESP32: 8 bits do 595 com digitalWrite
+  (LATCH 0 → bits 7..0 no SER com pulsos no CLK → LATCH 1) e PWM com ledcWrite (1-2 kHz).
+  PAN = M1 (bits 2/3, PWM em GPIO16); TILT = M2 (bits 1/4, PWM em GPIO17).
+- O VL53L7CX entrega a distância perpendicular d de cada zona: p = d · (tan α, tan β, 1),
+  com α e β de −26,25° a +26,25° em passos de 7,5°.
